@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEXUS Academic // Visualizador de Vistas Android (Neo-Academic Maximalism)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Hanken+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --deep-void: #0A0A0F;
+      --surface-dark: #131318;
+      --surface-card: #1F1F25;
+      --electric-blue: #1E3FE8;
+      --magenta-pink: #FF2E9A;
+      --cyber-purple: #7B1FA2;
+      --on-surface: #E4E1E9;
+      --on-surface-variant: #C5C5D9;
+      --grade-safe: #00E676;
+      --grade-warning: #FFD600;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--deep-void);
+      color: var(--on-surface);
+      font-family: 'Hanken Grotesk', sans-serif;
+      min-height: 100vh;
+      background-image: 
+        linear-gradient(rgba(255, 46, 154, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 46, 154, 0.08) 1px, transparent 1px);
+      background-size: 32px 32px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background-color: var(--surface-dark);
+      border-bottom: 2px solid #000;
+      box-shadow: 0 4px 0 var(--electric-blue);
+      padding: 16px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .star-logo {
+      width: 28px;
+      height: 28px;
+      background: linear-gradient(135deg, var(--electric-blue), var(--magenta-pink));
+      clip-path: polygon(50% 0%, 65% 35%, 100% 50%, 65% 65%, 50% 100%, 35% 65%, 0% 50%, 35% 35%);
+    }
+
+    .brand-title {
+      font-family: 'Anton', sans-serif;
+      font-size: 24px;
+      letter-spacing: 1px;
+      color: var(--on-surface);
+    }
+
+    .brand-subtitle {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--magenta-pink);
+      letter-spacing: 1.5px;
+    }
+
+    .badge-status {
+      background-color: var(--deep-void);
+      border: 1.5px solid var(--magenta-pink);
+      padding: 6px 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--magenta-pink);
+      box-shadow: 2px 2px 0 var(--electric-blue);
+    }
+
+    .main-container {
+      display: flex;
+      flex: 1;
+      padding: 24px 32px;
+      gap: 32px;
+      max-width: 1600px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .sidebar-controls {
+      width: 380px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .section-title {
+      font-family: 'Anton', sans-serif;
+      font-size: 20px;
+      letter-spacing: 0.8px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .screen-selector-btn {
+      background-color: var(--surface-card);
+      border: 2px solid #000;
+      box-shadow: 4px 4px 0 #000;
+      padding: 16px;
+      color: var(--on-surface);
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.1s, box-shadow 0.1s, background-color 0.2s;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .screen-selector-btn:hover {
+      background-color: #26262F;
+      box-shadow: 4px 4px 0 var(--electric-blue);
+    }
+
+    .screen-selector-btn.active {
+      background-color: var(--surface-card);
+      border: 2px solid #000;
+      box-shadow: 4px 4px 0 var(--magenta-pink);
+      transform: translate(-2px, -2px);
+    }
+
+    .screen-selector-btn.active .screen-btn-title {
+      color: var(--magenta-pink);
+    }
+
+    .screen-btn-title {
+      font-family: 'Anton', sans-serif;
+      font-size: 18px;
+      letter-spacing: 0.5px;
+    }
+
+    .screen-btn-desc {
+      font-size: 13px;
+      color: var(--on-surface-variant);
+      line-height: 1.3;
+    }
+
+    .screen-btn-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--electric-blue);
+      margin-top: 4px;
+    }
+
+    .preview-viewport {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      background-color: var(--surface-dark);
+      border: 2px solid #000;
+      box-shadow: 6px 6px 0 var(--electric-blue);
+      padding: 24px;
+      position: relative;
+    }
+
+    .phone-mockup-frame {
+      width: 400px;
+      height: 820px;
+      background-color: var(--deep-void);
+      border: 12px solid #1c1c24;
+      border-radius: 40px;
+      box-shadow: 
+        0 0 0 2px #000,
+        0 20px 50px rgba(0, 0, 0, 0.8),
+        0 0 30px rgba(255, 46, 154, 0.2);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .phone-notch {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 140px;
+      height: 22px;
+      background-color: #1c1c24;
+      border-bottom-left-radius: 14px;
+      border-bottom-right-radius: 14px;
+      z-index: 10;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .phone-camera {
+      width: 8px;
+      height: 8px;
+      background-color: #0A0A0F;
+      border-radius: 50%;
+    }
+
+    .phone-screen-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+    }
+
+    .meta-details-card {
+      margin-top: 20px;
+      width: 100%;
+      background-color: var(--surface-card);
+      border: 2px solid #000;
+      box-shadow: 4px 4px 0 var(--magenta-pink);
+      padding: 16px 20px;
+    }
+
+    .meta-tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .meta-tag {
+      background-color: var(--deep-void);
+      border: 1px solid var(--electric-blue);
+      padding: 4px 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--on-surface);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="star-logo"></div>
+      <div>
+        <div class="brand-title">NEXUS ACADEMIC // MOCKUP SHOWCASE</div>
+        <div class="brand-subtitle">SISTEMA UNIVERSITARIO MEXICANO // FLUTTER MVP</div>
+      </div>
+    </div>
+    <div class="badge-status">ESTILO: NEO-ACADEMIC MAXIMALISM (STITCH)</div>
+  </header>
+
+  <div class="main-container">
+    <!-- Panel Izquierdo: Selector de Pantallas -->
+    <div class="sidebar-controls">
+      <div class="section-title">
+        <span>⚡ PANTALLAS DEL MVP</span>
+      </div>
+
+      <button class="screen-selector-btn active" onclick="selectScreen('dashboard')">
+        <div class="screen-btn-title">1. DASHBOARD PRINCIPAL</div>
+        <div class="screen-btn-desc">Hero con GPA Mexicano (0-10), blob metálico 3D, KPIs de créditos SATCA y agenda hoy.</div>
+        <div class="screen-btn-meta">ARCHIVO: dashboard_screen.dart</div>
+      </button>
+
+      <button class="screen-selector-btn" onclick="selectScreen('kanban')">
+        <div class="screen-btn-title">2. TABLERO KANBAN DE TAREAS</div>
+        <div class="screen-btn-desc">Columnas Por Hacer / En Proceso / Listo, prioridades en Magenta/Azul y checklist de subtareas.</div>
+        <div class="screen-btn-meta">ARCHIVO: kanban_screen.dart</div>
+      </button>
+
+      <button class="screen-selector-btn" onclick="selectScreen('subjects')">
+        <div class="screen-btn-title">3. GESTIÓN DE MATERIAS</div>
+        <div class="screen-btn-desc">Malla curricular, promedios parciales calculados, créditos y barras tipo liquid blob.</div>
+        <div class="screen-btn-meta">ARCHIVO: subjects_screen.dart</div>
+      </button>
+
+      <button class="screen-selector-btn" onclick="selectScreen('ai_hub')">
+        <div class="screen-btn-title">4. AI HUB // ASISTENTE AGÉNTICO</div>
+        <div class="screen-btn-desc">Chat con Ollama/OpenAI, importador inteligente de horario y modal de Diff Human-in-the-loop.</div>
+        <div class="screen-btn-meta">ARCHIVO: ai_hub_screen.dart</div>
+      </button>
+
+      <button class="screen-selector-btn" onclick="selectScreen('identity')">
+        <div class="screen-btn-title">5. IDENTIDAD & BRANDING</div>
+        <div class="screen-btn-desc">Estrella de 8 puntas, paleta Deep Void, acentos neón y perfil de estudiante.</div>
+        <div class="screen-btn-meta">ESPECIFICACIÓN: DESIGN_SYSTEM.md</div>
+      </button>
+    </div>
+
+    <!-- Panel Derecho: Visor de Teléfono Móvil -->
+    <div class="preview-viewport">
+      <div class="phone-mockup-frame">
+        <div class="phone-notch">
+          <div class="phone-camera"></div>
+        </div>
+        <img id="active-screen-img" class="phone-screen-img" src="docs/previews/dashboard.png" alt="Screen Preview">
+      </div>
+
+      <div class="meta-details-card">
+        <div id="active-title" style="font-family: 'Anton', sans-serif; font-size: 20px; color: var(--magenta-pink);">
+          DASHBOARD PRINCIPAL // SISTEMA ACADÉMICO
+        </div>
+        <div id="active-desc" style="font-size: 14px; margin-top: 4px; color: var(--on-surface-variant);">
+          Vista resumen con métricas clave del estudiante universitario, promedio mexicano ponderado, próximas entregas y bloques horarios.
+        </div>
+        <div class="meta-tags">
+          <span class="meta-tag">FLUTTER 3.19+</span>
+          <span class="meta-tag">RIVERPOD 2.X</span>
+          <span class="meta-tag">100% OFFLINE</span>
+          <span class="meta-tag">CUSTOM SHADERS</span>
+          <span class="meta-tag">BRUTALIST CARDS</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const screens = {
+      dashboard: {
+        src: 'docs/previews/dashboard.png',
+        title: 'DASHBOARD PRINCIPAL // SISTEMA ACADÉMICO',
+        desc: 'Hero banner con renderizado de blob metálico procedural, indicador de promedio general en escala 0.0 - 10.0, créditos SATCA, agenda de clases del día y pendientes críticos del Kanban.'
+      },
+      kanban: {
+        src: 'docs/previews/kanban.png',
+        title: 'TABLERO KANBAN // FLUJO DE ENTREGAS',
+        desc: 'Tablero ágil interactivo con tres columnas (Por Hacer, En Proceso, Entregado), etiquetas cromáticas de urgencia (Magenta Alta / Azul Media), y checklist de subtareas.'
+      },
+      subjects: {
+        src: 'docs/previews/subjects.png',
+        title: 'GESTIÓN DE MATERIAS // MALLA Y PROGRESO',
+        desc: 'Listado de asignaturas con cálculo de promedio acumulado, barras de progreso líquidas, créditos oficiales, profesores y aulas asignadas.'
+      },
+      ai_hub: {
+        src: 'docs/previews/ai_hub.png',
+        title: 'AI HUB // ASISTENTE AGÉNTICO CON TOOL CALLING',
+        desc: 'Chat interactivo conectado con Ollama Local o OpenAI. Incluye previsualización de Diff con checkboxes individuales para autorizar modificaciones en materias y tareas (Human-In-The-Loop).'
+      },
+      identity: {
+        src: 'docs/previews/student_avatar.png',
+        title: 'IDENTIDAD DE MARCA // NEO-ACADEMIC MAXIMALISM',
+        desc: 'Paleta Deep Void (#0A0A0F), Electric Blue (#1E3FE8) y Magenta Pink (#FF2E9A), tipografías Anton / Hanken Grotesk / JetBrains Mono y estrella de 8 puntas.'
+      }
+    };
+
+    function selectScreen(key) {
+      document.querySelectorAll('.screen-selector-btn').forEach(btn => btn.classList.remove('active'));
+      event.currentTarget.classList.add('active');
+
+      const data = screens[key];
+      const img = document.getElementById('active-screen-img');
+      img.src = data.src;
+
+      document.getElementById('active-title').innerText = data.title;
+      document.getElementById('active-desc').innerText = data.desc;
+    }
+  </script>
+</body>
+</html>
