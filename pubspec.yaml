@@ -1,0 +1,52 @@
+name: gestor_escolar
+description: "App Android de Gestión Escolar Universitaria con IA Agéntica y Diseño Neo-Academic Maximalism."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+  flutter: ">=3.19.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Manejo de Estado Reactivo
+  flutter_riverpod: ^2.5.1
+
+  # Base de Datos Local y Seguridad (100% Offline)
+  sqflite: ^2.3.3+1
+  path_provider: ^2.1.3
+  path: ^1.9.0
+  flutter_secure_storage: ^9.2.2
+  local_auth: ^2.2.0
+
+  # Conectividad IA (OpenAI & Ollama Local)
+  http: ^1.2.1
+
+  # Tipografías y Gráficos (Neo-Academic Maximalism)
+  google_fonts: ^6.2.1
+  fl_chart: ^0.68.0
+
+  # Notificaciones Locales en Android
+  flutter_local_notifications: ^17.1.2
+
+  # Escaneo OCR de Horarios
+  image_picker: ^1.1.2
+  google_mlkit_text_recognition: ^0.13.0
+
+  # Utilidades
+  intl: ^0.19.0
+  uuid: ^4.4.0
+  collection: ^1.18.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+    - assets/icons/
